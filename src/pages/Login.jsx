@@ -4,6 +4,7 @@ import { Store, ShieldCheck, Mail, Lock, Eye, EyeOff, ArrowRight, BarChart3, Bel
 import { Logo, Palace } from '../components/Art.jsx'
 import { go, setSession } from '../lib/nav.js'
 import { toast } from '../components/Toast.jsx'
+import { cloudEnabled, cloudSignIn, authMessage } from '../lib/firebase.js'
 
 const Shield3D = lazy(() => import('../components/Shield3D.jsx'))
 
@@ -19,11 +20,19 @@ export default function Login() {
   const [show, setShow] = useState(false)
   const [err, setErr] = useState('')
 
-  const submit = e => {
+  const [busy, setBusy] = useState(false)
+
+  const submit = async e => {
     e.preventDefault()
     const acc = ACCOUNTS[role]
     if (email.trim().toLowerCase() !== acc.email) { setErr(`Use the demo account ${acc.email} for this role.`); return }
-    if (pw.length < 4) { setErr('Enter any password of 4+ characters (demo).'); return }
+    if (pw.length < 4) { setErr(cloudEnabled ? 'Enter your password.' : 'Enter any password of 4+ characters (demo).'); return }
+    if (cloudEnabled) {
+      // real sign-in with Firebase Auth when Firebase is configured
+      setBusy(true)
+      try { await cloudSignIn(email.trim(), pw) } catch (er) { setErr(authMessage(er)); setBusy(false); return }
+      setBusy(false)
+    }
     setSession(acc.session)
     go(role === 'pharmacy' ? 'billing' : 'dashboard')
   }
@@ -93,7 +102,7 @@ export default function Login() {
             <button type="button" onClick={() => toast('Demo: tap a demo account below to sign in.', 'info')} className="font-semibold text-orange-600">Forgot password?</button>
           </div>
           {err && <div className="mb-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">{err}</div>}
-          <button type="submit" className="btn-orange flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold text-white transition active:scale-[.98]">Sign in <ArrowRight size={20} /></button>
+          <button type="submit" disabled={busy} className="btn-orange flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold text-white transition active:scale-[.98] disabled:opacity-70">{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={20} /></button>
           <div className="mt-6 border-t border-stone-200 pt-4 text-center text-sm text-stone-600">
             Demo:&nbsp;
             <button type="button" onClick={() => fill('pharmacy')} className="font-semibold text-teal-700 hover:underline">chemist@rxguard.in</button> ·{' '}
