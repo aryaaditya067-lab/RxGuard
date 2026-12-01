@@ -49,18 +49,18 @@ export const DOCTORS = [
   ['KMC-74239', 'Dr. Ritu Sharma'], ['KMC-52860', 'Dr. Anil Joshi']
 ].map(([reg, name]) => ({ reg, name }))
 
-// x, y = position on the stylised Bengaluru map (viewBox 600 x 520)
+// lat, lng = pharmacy area on the OpenStreetMap map; x, y = position on the older stylised SVG map
 export const PHARMACIES = [
-  { id: 'p1', name: 'MedPlus Pharmacy', area: 'Koramangala', pharmacist: 'Ravi K.', pharmacistReg: 'PH-2231', x: 338, y: 322 },
-  { id: 'p2', name: 'Apollo Pharmacy', area: 'Jayanagar', pharmacist: 'Shalini M.', pharmacistReg: 'PH-1874', x: 246, y: 352 },
-  { id: 'p3', name: 'Sri Sai Medicals', area: 'Yelahanka', pharmacist: 'Mahesh B.', pharmacistReg: 'PH-3302', x: 300, y: 76 },
-  { id: 'p4', name: 'Wellness Forever', area: 'Whitefield', pharmacist: 'Nisha P.', pharmacistReg: 'PH-2560', x: 520, y: 236 },
-  { id: 'p5', name: 'Trust Chemists', area: 'Indiranagar', pharmacist: 'Arvind S.', pharmacistReg: 'PH-1408', x: 392, y: 238 },
-  { id: 'p6', name: 'Guardian Pharmacy', area: 'HSR Layout', pharmacist: 'Pooja R.', pharmacistReg: 'PH-2975', x: 398, y: 384 },
-  { id: 'p7', name: 'Sanjeevini Medicals', area: 'Rajajinagar', pharmacist: 'Girish N.', pharmacistReg: 'PH-1129', x: 176, y: 226 },
-  { id: 'p8', name: 'Frank Ross Pharmacy', area: 'Malleshwaram', pharmacist: 'Divya T.', pharmacistReg: 'PH-2048', x: 238, y: 182 },
-  { id: 'p9', name: 'Noble Medicals', area: 'BTM Layout', pharmacist: 'Sameer A.', pharmacistReg: 'PH-3417', x: 302, y: 388 },
-  { id: 'p10', name: 'Life Care Pharma', area: 'Electronic City', pharmacist: 'Keerthi V.', pharmacistReg: 'PH-2683', x: 392, y: 476 }
+  { id: 'p1', name: 'MedPlus Pharmacy', area: 'Koramangala', pharmacist: 'Ravi K.', pharmacistReg: 'PH-2231', x: 338, y: 322, lat: 12.9352, lng: 77.6245 },
+  { id: 'p2', name: 'Apollo Pharmacy', area: 'Jayanagar', pharmacist: 'Shalini M.', pharmacistReg: 'PH-1874', x: 246, y: 352, lat: 12.925, lng: 77.5938 },
+  { id: 'p3', name: 'Sri Sai Medicals', area: 'Yelahanka', pharmacist: 'Mahesh B.', pharmacistReg: 'PH-3302', x: 300, y: 76, lat: 13.1007, lng: 77.5963 },
+  { id: 'p4', name: 'Wellness Forever', area: 'Whitefield', pharmacist: 'Nisha P.', pharmacistReg: 'PH-2560', x: 520, y: 236, lat: 12.9698, lng: 77.75 },
+  { id: 'p5', name: 'Trust Chemists', area: 'Indiranagar', pharmacist: 'Arvind S.', pharmacistReg: 'PH-1408', x: 392, y: 238, lat: 12.9784, lng: 77.6408 },
+  { id: 'p6', name: 'Guardian Pharmacy', area: 'HSR Layout', pharmacist: 'Pooja R.', pharmacistReg: 'PH-2975', x: 398, y: 384, lat: 12.9116, lng: 77.6474 },
+  { id: 'p7', name: 'Sanjeevini Medicals', area: 'Rajajinagar', pharmacist: 'Girish N.', pharmacistReg: 'PH-1129', x: 176, y: 226, lat: 12.9916, lng: 77.5521 },
+  { id: 'p8', name: 'Frank Ross Pharmacy', area: 'Malleshwaram', pharmacist: 'Divya T.', pharmacistReg: 'PH-2048', x: 238, y: 182, lat: 13.0035, lng: 77.5646 },
+  { id: 'p9', name: 'Noble Medicals', area: 'BTM Layout', pharmacist: 'Sameer A.', pharmacistReg: 'PH-3417', x: 302, y: 388, lat: 12.9166, lng: 77.6101 },
+  { id: 'p10', name: 'Life Care Pharma', area: 'Electronic City', pharmacist: 'Keerthi V.', pharmacistReg: 'PH-2683', x: 392, y: 476, lat: 12.8452, lng: 77.6602 }
 ]
 
 export const INSPECTORS = ['Smt. Rekha N., Drug Inspector (Bengaluru South)', 'Sri. Prakash H., Drug Inspector (Bengaluru North)']

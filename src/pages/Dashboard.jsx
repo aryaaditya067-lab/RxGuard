@@ -5,6 +5,7 @@ import { Shell } from '../components/Shell.jsx'
 import { useDb } from '../lib/store.js'
 import { kpis, areaTrends, stockFlags, hoppingFlags, doctorFlags, trustScore, medById, pharmacyById, fmtDate, fmtTime } from '../lib/logic.js'
 import InspectorModal from './InspectorModal.jsx'
+import OutbreakMap from '../components/OutbreakMap.jsx'
 
 function useCount(target, ms = 1100) {
   const [v, setV] = useState(0)
@@ -76,7 +77,12 @@ export default function Dashboard({ session }) {
       <div className="mt-6 grid xl:grid-cols-[1.45fr_1fr] gap-6 items-start">
         <section id="map" className="glass rounded-[28px] p-5 scroll-mt-4">
           <div className="flex items-center justify-between"><h2 className="text-xl font-extrabold text-stone-900">Live antibiotic map</h2><span className="text-[13px] text-stone-500">Last 3 days vs previous 11</span></div>
-          <div className="mt-3 grid h-[320px] place-items-center rounded-2xl border border-dashed border-stone-300 text-stone-500">The map and outbreak alert arrive in the heatmap module.</div>
+          <AnimatePresence>{outbreak && (
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-start gap-3 rounded-2xl bg-gradient-to-r from-red-600 to-red-500 px-4 py-3 text-white shadow-[0_12px_30px_-12px_rgba(220,38,38,.7)]">
+              <Siren className="mt-0.5 shrink-0 animate-pulse" />
+              <div className="text-[15px]"><b>Possible outbreak — {outbreak.area}:</b> {medById(outbreak.medId).name.split(' ')[0]} sales up {outbreak.ratio.toFixed(1)}× in 3 days. Health department notified.</div>
+            </motion.div>)}</AnimatePresence>
+          <div className="mt-3"><OutbreakMap trends={trends} /></div>
         </section>
 
         <section id="flags" className="glass rounded-[28px] p-5 scroll-mt-4">
