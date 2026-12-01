@@ -87,10 +87,6 @@ Demo accounts: `chemist@rxguard.in` and `authority@rxguard.in` (demo login accep
 4. Try patient `98450 13421` (pharmacy-hopping) or the "Unknown doctor" sample for other blocks.
 5. Dashboard: outbreak banner on Koramangala, stock mismatch flag, Send Inspector.
 
-## Origin of this code
-
-The app started from an earlier prototype and is being added to this repository module by module (login, dashboard, heatmap, billing, patient, admin). Changes made during the event, such as Firebase sync, are tracked in the commit history.
-
 ## What is real and what is simulated
 
 - **Real:** bill lock, the four checks, flags, outbreak rule, live dashboard.
