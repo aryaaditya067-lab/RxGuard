@@ -3,7 +3,7 @@
 // in local-only mode: data in this browser, demo login.
 import { initializeApp } from 'firebase/app'
 import { getFirestore, doc, onSnapshot, setDoc, runTransaction } from 'firebase/firestore'
-import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { getAuth, signInWithEmailAndPassword, signOut, RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth'
 
 const env = import.meta.env
 const config = {
@@ -47,6 +47,36 @@ export function cloudUpdate(change) {
     if (!snap.exists()) return
     tx.set(ref(), { json: change(snap.data().json), updatedAt: Date.now() })
   })
+}
+
+// ---- Real SMS OTP (Firebase Phone Auth) -------------------------------------------------
+// Uses a second Firebase app instance, so verifying a patient's phone never touches the
+// pharmacist's own sign-in. Needs the Phone provider enabled in the Firebase console.
+export const realOtpEnabled = cloudEnabled
+let phoneAuth = null
+function getPhoneAuth() {
+  if (!phoneAuth) phoneAuth = getAuth(initializeApp(config, 'phone'))
+  return phoneAuth
+}
+
+// Sends a real SMS with a 6-digit code to +91<digits>. Resolves to a confirmation to check the code with.
+export async function sendRealOtp(digits) {
+  const a = getPhoneAuth()
+  // a fresh element every time: reCAPTCHA refuses to render twice in the same one
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const verifier = new RecaptchaVerifier(a, host, { size: 'invisible' })
+  try {
+    return await signInWithPhoneNumber(a, '+91' + digits, verifier)
+  } finally {
+    try { verifier.clear() } catch { /* ignore */ }
+    host.remove()
+  }
+}
+
+export async function confirmRealOtp(confirmation, code) {
+  await confirmation.confirm(code)
+  try { await signOut(getPhoneAuth()) } catch { /* ignore */ }
 }
 
 export const cloudSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password)

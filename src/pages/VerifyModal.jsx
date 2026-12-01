@@ -7,6 +7,7 @@ import { checkPatient, checkPhoto, checkDoctor, maskPhone, AWARE_RULE, medById, 
 import { hashFile, hashString } from '../lib/hash.js'
 import { SAMPLE_RX, svgUrl } from '../lib/samples.js'
 import { DEMO_PATIENTS } from '../lib/seed.js'
+import { realOtpEnabled, sendRealOtp, confirmRealOtp } from '../lib/firebase.js'
 
 const STEPS = ['Patient', 'Prescription', 'Doctor', 'OTP']
 
@@ -51,13 +52,17 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
   const [otpErr, setOtpErr] = useState(false)
   const [showPhone, setShowPhone] = useState(false)
   const [left, setLeft] = useState(30)
+  // mode: null (not sent yet) | 'sending' | 'real' (SMS sent by Firebase) | 'demo' (code shown on the demo phone)
+  const [mode, setMode] = useState(null)
+  const [otpNote, setOtpNote] = useState('')
+  const confirmRef = useRef(null)
   const boxes = useRef([])
   const fileRef = useRef()
 
   useEffect(() => {
     if (!open) return
     setRes(eRx ? { rx: { erx: true }, doctor: { doc: eRx.doc, erx: true } } : {})
-    setStep(0); setPhoto(null); setReg(''); setReserveOk(!!eRx); setOtp(null); setOtpIn(['', '', '', '', '', '']); setOtpErr(false); setShowPhone(false)
+    setStep(0); setPhoto(null); setReg(''); setReserveOk(!!eRx); setOtp(null); setOtpIn(['', '', '', '', '', '']); setOtpErr(false); setShowPhone(false); setMode(null); setOtpNote(''); confirmRef.current = null
   }, [open, item?.key, eRx])
 
   const nextAfterPatient = () => setStep(eRx ? 3 : 1)
@@ -114,20 +119,31 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
   }
   const requestConfirm = () => { setBusy(true); setTimeout(() => { setBusy(false); setReserveOk(true); setStep(3) }, 2200) }
 
-  // Step 4: OTP
+  // Step 4: OTP. A number typed by the pharmacist gets a real SMS from Firebase Phone Auth.
+  // The built-in demo numbers (and any failure to send) use a demo OTP shown on the demo phone,
+  // so the demo never stalls and no stranger's number receives a message.
   useEffect(() => {
-    if (!open || step !== 3 || otp) return
-    const code = String(Math.floor(100000 + Math.random() * 900000))
-    setOtp(code); setLeft(30)
+    if (!open || step !== 3 || otp || mode !== null) return
     const digits = res.patient?.digits || phone
-    update(db => {
-      db.sms.push({ id: 'm' + Date.now(), t: Date.now(), to: hashString(digits), masked: maskPhone(digits), kind: 'otp', text: `Your RxGuard OTP is ${code} for ${med.brand} (${med.name}) at MedPlus Pharmacy, Koramangala. Share it only with the pharmacist at the counter.`, code })
-    })
-    setTimeout(() => boxes.current[0]?.focus(), 200)
-  }, [step, open, otp])
+    const demoOtp = note => {
+      const code = String(Math.floor(100000 + Math.random() * 900000))
+      setOtp(code); setMode('demo'); setOtpNote(note || ''); setLeft(30)
+      update(db => {
+        db.sms.push({ id: 'm' + Date.now(), t: Date.now(), to: hashString(digits), masked: maskPhone(digits), kind: 'otp', text: `Your RxGuard OTP is ${code} for ${med.brand} (${med.name}) at MedPlus Pharmacy, Koramangala. Share it only with the pharmacist at the counter.`, code })
+      })
+      setTimeout(() => boxes.current[0]?.focus(), 200)
+    }
+    const isDemoNumber = Object.values(DEMO_PATIENTS).includes(digits)
+    if (!realOtpEnabled || isDemoNumber) { demoOtp(); return }
+    setMode('sending')
+    // if Google shows a reCAPTCHA challenge nobody solves, or the network is slow, do not stall the counter
+    Promise.race([sendRealOtp(digits), new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 20000))])
+      .then(c => { confirmRef.current = c; setMode('real'); setLeft(30); setTimeout(() => boxes.current[0]?.focus(), 200) })
+      .catch(e => { console.warn('[rxguard] real OTP not sent', e && e.code); demoOtp('The SMS could not be sent, so a demo OTP is used.') })
+  }, [step, open, otp, mode])
   useEffect(() => { if (step !== 3) return; const t = setInterval(() => setLeft(l => Math.max(0, l - 1)), 1000); return () => clearInterval(t) }, [step])
 
-  const resend = () => { setOtp(null); setOtpIn(['', '', '', '', '', '']); setOtpErr(false) }
+  const resend = () => { setOtp(null); setMode(null); setOtpNote(''); confirmRef.current = null; setOtpIn(['', '', '', '', '', '']); setOtpErr(false) }
 
   const onOtpKey = (i, v) => {
     const d = v.replace(/\D/g, '')
@@ -136,8 +152,12 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
     if (d && i < 5) boxes.current[i + 1]?.focus()
   }
   const entered = otpIn.join('')
-  const verify = () => {
-    if (entered !== otp) { setOtpErr(true); return }
+  const verify = async () => {
+    if (mode === 'real') {
+      setBusy(true)
+      try { await confirmRealOtp(confirmRef.current, entered) } catch { setBusy(false); setOtpErr(true); return }
+      setBusy(false)
+    } else if (mode !== 'demo' || entered !== otp) { setOtpErr(true); return }
     onVerified({ patientHash: hashString(res.patient.digits), photoHash: photo?.hash || ('erx-' + Date.now()), doctorReg: res.doctor?.doc?.reg || eRx?.doc?.reg, doctorName: res.doctor?.doc?.name || eRx?.doc?.name, digits: res.patient.digits })
   }
 
@@ -242,7 +262,7 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
             {step === 3 && (
               <div className={`rounded-2xl border border-stone-200 bg-white/80 p-4 ${otpErr ? 'shake' : ''}`}>
                 <div className="flex items-center justify-between">
-                  <div className="font-semibold text-stone-800">Enter OTP sent to patient's phone</div>
+                  <div className="font-semibold text-stone-800">{mode === 'sending' ? 'Sending SMS to the patient…' : mode === 'real' ? `OTP sent by SMS to ${maskPhone(res.patient?.digits || phone)}` : "Enter OTP sent to patient's phone"}</div>
                   <button onClick={resend} disabled={left > 0} className="text-[14px] font-semibold text-orange-600 disabled:text-orange-400">{left > 0 ? `Resend in 0:${String(left).padStart(2, '0')}` : 'Resend OTP'}</button>
                 </div>
                 <div className="mt-3 flex gap-2 sm:gap-3">
@@ -253,7 +273,8 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
                   ))}
                 </div>
                 {otpErr && <div className="mt-2 text-sm font-semibold text-red-600">Wrong OTP. Ask the patient to read it again.</div>}
-                <button onClick={() => setShowPhone(s => !s)} className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-teal-700"><Smartphone size={16} />{showPhone ? 'Hide' : 'Show'} patient's phone (demo)</button>
+                {otpNote && <div className="mt-2 text-[13px] font-semibold text-amber-700">{otpNote}</div>}
+                {mode === 'demo' && <button onClick={() => setShowPhone(s => !s)} className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-teal-700"><Smartphone size={16} />{showPhone ? 'Hide' : 'Show'} patient's phone (demo)</button>}
                 <AnimatePresence>{showPhone && otp && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
                     <div className="mt-2 rounded-2xl bg-stone-900 p-3 text-white">
@@ -268,7 +289,7 @@ export default function VerifyModal({ open, item, pharmacyId, phone, setPhone, e
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button onClick={onTele} className="flex items-center gap-1.5 font-semibold text-teal-700 hover:underline">No prescription? Start teleconsultation <ArrowRight size={16} /></button>
-          <button onClick={verify} disabled={step !== 3 || entered.length !== 6} className="btn-teal flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-[16px] font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed"><Lock size={18} />Verify & Unlock Bill</button>
+          <button onClick={verify} disabled={step !== 3 || entered.length !== 6 || busy || mode === 'sending'} className="btn-teal flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-[16px] font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed"><Lock size={18} />Verify & Unlock Bill</button>
         </div>
       </div>
     </Modal>
