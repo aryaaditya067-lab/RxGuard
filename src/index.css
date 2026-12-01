@@ -1,0 +1,93 @@
+/*
+VOICE: calm, trustworthy public-health product, premium like an Apple app
+IDEA: a pharmacy counter receipt that locks itself; glass panels over warm Indian light
+PICTURE: 3D glass shield with a capsule on login; live map + flags on dashboard
+COLOUR: deep teal (trust) + saffron orange (action) on warm cream; red only for blocked
+TYPE: Plus Jakarta Sans, 4 sizes; bold numbers
+*/
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #1c1917;
+  background: #fdf6ee;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+* { min-width: 0; }
+
+/* Warm ambient background with soft waves + blurred blobs */
+.app-bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, #ffe2c4 0%, transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, #ffd9b5 0%, transparent 55%),
+    linear-gradient(180deg, #fffaf4 0%, #fdf1e4 100%);
+}
+.app-bg .blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .55; }
+.app-bg svg { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; }
+
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 40px -12px rgba(140, 70, 10, .20), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.glass-strong {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 30px 80px -20px rgba(60, 30, 5, .35), inset 0 1px 0 rgba(255,255,255,1);
+}
+.glass-dark {
+  background: linear-gradient(160deg, rgba(18, 100, 90, .92), rgba(8, 47, 43, .95));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.12);
+}
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%);
+  transform: translateX(-120%);
+  animation: sheen 6s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+.btn-orange {
+  background: linear-gradient(180deg, #fb8a2e 0%, #ea580c 100%);
+  box-shadow: 0 10px 24px -8px rgba(234, 88, 12, .6), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn-teal {
+  background: linear-gradient(180deg, #1a7a6c 0%, #0f4f47 100%);
+  box-shadow: 0 10px 24px -8px rgba(15, 79, 71, .6), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn-locked { background: linear-gradient(180deg, #8b8580, #6b6560); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+
+.pulse-ring { animation: pulse-ring 2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+.shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
+
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(15,79,71,.25); border-radius: 9px; }
+
+input:focus-visible, button:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen::after, .pulse-ring, .shake { animation: none; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+}

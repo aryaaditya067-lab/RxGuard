@@ -66,8 +66,26 @@ For the state drug control department:
 ## Tech stack
 
 - React + Tailwind CSS (Vite)
-- Firebase (Firestore + Auth) for shared data and sign-in
+- Data layer: browser localStorage today (`src/lib/store.js`); Firebase (Firestore + Auth) is being added for cross-device live sync and real sign-in
 - Deployed on Vercel
+
+## Run locally
+
+```
+npm install
+npm run dev      # open the printed localhost link
+npm run build    # production files in dist/
+```
+
+Demo accounts: `chemist@rxguard.in` and `authority@rxguard.in` (demo login accepts any password of 4+ characters until Firebase Auth is added).
+
+## Demo flow
+
+1. Billing: add Dolo 650, then Azithral. The bill locks.
+2. Patient `90000 12345`, sample "New prescription", verify doctor, OTP (open the patient phone view), Verify and Unlock.
+3. Add Taxim-O with a clean patient and the "Already used" sample: Sale Blocked, then Start teleconsultation.
+4. Try patient `98450 13421` (pharmacy-hopping) or the "Unknown doctor" sample for other blocks.
+5. Dashboard: outbreak banner on Koramangala, stock mismatch flag, Send Inspector.
 
 ## What is real and what is simulated
 
