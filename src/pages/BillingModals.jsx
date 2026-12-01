@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { X, AlertTriangle, Trash2, Stethoscope, Mic, Video, PhoneOff, User, Phone, ClipboardList, Hourglass, ShieldCheck, Copy, Printer, CheckCircle2, BadgeCheck } from 'lucide-react'
+import { X, AlertTriangle, Trash2, Stethoscope, Mic, Video, PhoneOff, ExternalLink, User, Phone, ClipboardList, Hourglass, ShieldCheck, Copy, Printer, CheckCircle2, BadgeCheck } from 'lucide-react'
 import { Modal } from '../components/Shell.jsx'
 import { Logo } from '../components/Art.jsx'
 import { fmtDate, fmtTime, maskPhone, medById, inr, pharmacyById } from '../lib/logic.js'
@@ -86,7 +86,7 @@ export function TeleModal({ open, item, phone, patientVerified, onClose, onPresc
         <div className="mt-6 grid lg:grid-cols-[1.35fr_1fr] gap-5">
           <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[400px] overflow-hidden rounded-3xl bg-stone-800 shadow-inner">
             <DoctorArt connected={stage === 'connected'} />
-            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-xl bg-white/90 px-3 py-1.5 text-[14px] font-semibold text-stone-800 shadow"><Stethoscope size={16} className="text-orange-500" />via eSanjeevani</div>
+            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-xl bg-white/90 px-3 py-1.5 text-[14px] font-semibold text-stone-800 shadow"><Stethoscope size={16} className="text-orange-500" />via eSanjeevani (demo call)</div>
             {stage === 'connecting' ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <div className="relative grid h-24 w-24 place-items-center">
@@ -118,6 +118,10 @@ export function TeleModal({ open, item, phone, patientVerified, onClose, onPresc
               <div className="flex items-center gap-3 text-lg font-bold text-teal-800"><ClipboardList size={22} />Symptoms</div>
               <textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} rows={3} className="mt-2 w-full rounded-2xl border border-stone-200 bg-white/90 p-4 text-[16px] outline-none focus:border-orange-400" />
             </div>
+            <a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-white/90 px-4 py-3 text-teal-800 hover:bg-teal-50">
+              <span><span className="block font-bold">Open the real eSanjeevani portal</span><span className="block text-[13px] text-stone-600">National telemedicine service of the Government of India. The call on the left is a demo.</span></span>
+              <ExternalLink size={20} className="shrink-0" />
+            </a>
             {stage === 'connecting' ? (
               <div className="flex items-center justify-between rounded-2xl bg-orange-50/80 p-4">
                 <div><div className="flex items-center gap-2 text-lg font-bold text-teal-800"><Hourglass size={20} />Estimated Wait Time</div><div className="mt-1 text-4xl font-extrabold text-teal-800">~ 3 min</div></div>
