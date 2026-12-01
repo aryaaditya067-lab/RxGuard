@@ -12,8 +12,8 @@ import { toast } from '../components/Toast.jsx'
 import VerifyModal from './VerifyModal.jsx'
 import { BlockedModal, TeleModal, ReceiptModal } from './BillingModals.jsx'
 
-const COURSE = { azithro: 3, amox: 15, augmentin: 10, doxy: 10, metro: 15, nitro: 10, cefalexin: 12, cipro: 10, levo: 5, oflox: 10, cefixime: 10, cefpo: 10, linezolid: 10, colistin: 6 }
-const DEFAULT_QTY = { dolo: 10, cetirizine: 5, pan: 10, ors: 2, brufen: 10, montair: 10, limcee: 15, digene: 10, benadryl: 1, ondem: 6 }
+const COURSE = { azithro: 3, amox: 15, augmentin: 10, doxy: 10, metro: 15, nitro: 10, cefalexin: 12, cipro: 10, levo: 5, oflox: 10, cefixime: 10, cefpo: 10, linezolid: 10, colistin: 6, tigecycline: 7, cefuroxime: 5, clarithro: 5, ceftriaxone: 5, meropenem: 7, cotrimox: 5, clinda: 7, amikacin: 5, gentamicin: 5 }
+const DEFAULT_QTY = { dolo: 10, cetirizine: 5, pan: 10, ors: 2, brufen: 10, montair: 10, limcee: 15, digene: 10, benadryl: 1, ondem: 6, crocin: 10, combiflam: 10, ascoril: 1, shelcal: 15, zincovit: 15, xyzal: 5, ecosprin: 15, glycomet: 15, amlokind: 15, vitd: 4 }
 
 export function pharmacyNav(active) {
   const openPhone = () => { let w = null; try { w = window.open('#patient', '_blank') } catch { w = null } if (!w) go('patient') }
@@ -42,8 +42,8 @@ export default function Billing({ session }) {
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
-    const list = s ? MEDICINES.filter(m => (m.name + ' ' + m.brand).toLowerCase().includes(s)) : MEDICINES.filter(m => ['azithro', 'amox', 'dolo', 'cefixime', 'cetirizine', 'linezolid'].includes(m.id))
-    return list.slice(0, 6)
+    const list = s ? MEDICINES.filter(m => (m.name + ' ' + m.brand).toLowerCase().includes(s)) : MEDICINES.filter(m => ['azithro', 'amox', 'cefixime', 'linezolid', 'dolo', 'cetirizine', 'crocin', 'combiflam'].includes(m.id))
+    return list.slice(0, 12)
   }, [q])
 
   const locked = items.some(i => i.status === 'locked')
@@ -126,7 +126,7 @@ export default function Billing({ session }) {
             </label>
             <AnimatePresence>
               {focus && (
-                <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="glass-strong absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-2xl p-1.5">
+                <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="glass-strong absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-[420px] overflow-y-auto rounded-2xl p-1.5">
                   {results.length === 0 && <li className="px-4 py-3 text-stone-500">No medicine found</li>}
                   {results.map(m => (
                     <li key={m.id}><button onMouseDown={e => e.preventDefault()} onClick={() => add(m)} className="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-left hover:bg-orange-50">

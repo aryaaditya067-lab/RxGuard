@@ -19,6 +19,14 @@ export const MEDICINES = [
   { id: 'linezolid', name: 'Linezolid 600mg', brand: 'Lizolid', aware: 'RESERVE', price: 60, color: '#dc2626' },
   { id: 'colistin', name: 'Colistin 1 MIU injection', brand: 'Xylistin', aware: 'RESERVE', price: 900, color: '#dc2626' },
   { id: 'tigecycline', name: 'Tigecycline 50mg injection', brand: 'Tigecyn', aware: 'RESERVE', price: 1250, color: '#dc2626' },
+  { id: 'cefuroxime', name: 'Cefuroxime 500mg', brand: 'Zocef', aware: 'WATCH', price: 38, color: '#f97316' },
+  { id: 'clarithro', name: 'Clarithromycin 500mg', brand: 'Claribid', aware: 'WATCH', price: 45, color: '#f97316' },
+  { id: 'ceftriaxone', name: 'Ceftriaxone 1g injection', brand: 'Monocef', aware: 'WATCH', price: 48, color: '#f97316' },
+  { id: 'meropenem', name: 'Meropenem 1g injection', brand: 'Merowin', aware: 'WATCH', price: 420, color: '#f97316' },
+  { id: 'cotrimox', name: 'Cotrimoxazole 800/160mg', brand: 'Septran DS', aware: 'ACCESS', price: 4, color: '#22c55e' },
+  { id: 'clinda', name: 'Clindamycin 300mg', brand: 'Dalacin C', aware: 'ACCESS', price: 28, color: '#22c55e' },
+  { id: 'amikacin', name: 'Amikacin 500mg injection', brand: 'Mikacin', aware: 'ACCESS', price: 60, color: '#22c55e' },
+  { id: 'gentamicin', name: 'Gentamicin 80mg injection', brand: 'Genticyn', aware: 'ACCESS', price: 12, color: '#22c55e' },
   // General medicines
   { id: 'dolo', name: 'Paracetamol 650mg', brand: 'Dolo 650', aware: null, price: 3, color: '#3b82f6' },
   { id: 'cetirizine', name: 'Cetirizine 10mg', brand: 'Cetzine', aware: null, price: 4, color: '#10b981' },
@@ -36,7 +44,17 @@ export const MEDICINES = [
   { id: 'salbu', name: 'Salbutamol 100mcg inhaler', brand: 'Asthalin', aware: null, price: 150, color: '#0ea5e9' },
   { id: 'loper', name: 'Loperamide 2mg', brand: 'Eldoper', aware: null, price: 5, color: '#84cc16' },
   { id: 'domp', name: 'Domperidone 10mg', brand: 'Domstal', aware: null, price: 4, color: '#14b8a6' },
-  { id: 'bcomp', name: 'Vitamin B-complex', brand: 'Becosules', aware: null, price: 3, color: '#f97316' }
+  { id: 'bcomp', name: 'Vitamin B-complex', brand: 'Becosules', aware: null, price: 3, color: '#f97316' },
+  { id: 'crocin', name: 'Paracetamol 500mg', brand: 'Crocin 500', aware: null, price: 2, color: '#3b82f6' },
+  { id: 'combiflam', name: 'Ibuprofen + Paracetamol', brand: 'Combiflam', aware: null, price: 3, color: '#ec4899' },
+  { id: 'ascoril', name: 'Cough syrup 100ml (Ambroxol + Levosalbutamol)', brand: 'Ascoril LS', aware: null, price: 120, color: '#a855f7' },
+  { id: 'shelcal', name: 'Calcium + Vitamin D3', brand: 'Shelcal 500', aware: null, price: 8, color: '#f59e0b' },
+  { id: 'zincovit', name: 'Multivitamin + Zinc', brand: 'Zincovit', aware: null, price: 6, color: '#f97316' },
+  { id: 'xyzal', name: 'Levocetirizine 5mg', brand: 'Xyzal', aware: null, price: 6, color: '#10b981' },
+  { id: 'ecosprin', name: 'Aspirin 75mg', brand: 'Ecosprin 75', aware: null, price: 2, color: '#ef4444' },
+  { id: 'glycomet', name: 'Metformin 500mg', brand: 'Glycomet', aware: null, price: 3, color: '#6366f1' },
+  { id: 'amlokind', name: 'Amlodipine 5mg', brand: 'Amlokind-5', aware: null, price: 3, color: '#14b8a6' },
+  { id: 'vitd', name: 'Cholecalciferol 60000 IU', brand: 'Uprise-D3', aware: null, price: 55, color: '#eab308' }
 ]
 
 export const DOCTORS = [
